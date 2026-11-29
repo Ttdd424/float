@@ -54,6 +54,15 @@ const mergeSource = await readFile(new URL("../lib/chat-session-merge.ts", impor
 assert.match(mergeSource, /resolveSessionCharacterId\(session\) \|\| session\.contactId/,
   "duplicate-session detection must group private sessions by canonical character ID");
 
+// 截屏查岗（主动查岗 + 角色在聊天里请求看屏幕）也要按规范角色 ID 找会话。
+// 曾经直接拿 session.contactId === characterId 比较，老私聊的 contactId 是 contact_...，
+// 于是「现在试一次」对所有角色都报「还没有和这个角色的聊天」，哪怕已经聊过。
+const checkinEngineSource = await readFile(new URL("../lib/screenshot/checkin-engine.ts", import.meta.url), "utf8");
+assert.doesNotMatch(checkinEngineSource, /session\.contactId === characterId/,
+  "check-in session lookup must not compare a raw contactId against a character ID");
+assert.match(checkinEngineSource, /resolveSessionCharacterId\(session\) === characterId/,
+  "check-in session lookup must resolve the canonical character ID first");
+
 
 
 // Exercise the actual chat-storage hydration/migration path with an in-memory
