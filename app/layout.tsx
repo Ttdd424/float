@@ -7,6 +7,7 @@ import { CSSImportEnhancer } from "@/components/css-import-enhancer";
 import { PWAManifestInjector } from "@/components/pwa-manifest-injector";
 import { PWARegistrar } from "@/components/pwa-registrar";
 import { DeviceCompatibilityBootstrap } from "@/components/device-compatibility-bootstrap";
+import { ChunkLoadRecovery } from "@/components/chunk-load-recovery";
 import { NarrowViewportFlag } from "@/components/narrow-viewport-flag";
 import { GlobalNoticeHost } from "@/components/ui/global-notice-host";
 import "../styles/fonts.css";
@@ -51,6 +52,7 @@ export default function RootLayout({
         <PWAManifestInjector />
         <PWARegistrar />
         <DeviceCompatibilityBootstrap />
+        <ChunkLoadRecovery />
         <CSSImportEnhancer />
         <ChatPluginBootstrap />
         <ChatReasoningVisibilityController />
