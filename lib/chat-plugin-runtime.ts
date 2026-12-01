@@ -10,7 +10,7 @@
 //  - URL 加 ?plugin-safe-mode=1 手动进入安全模式（逃生舱）
 
 import { kvGet, kvSet, kvRemove, hydrateKvDb } from "./kv-db";
-import { hydrateChatStorage, loadChatMessages, loadChatSessions, loadChatContacts, pushChatMessage, updateChatMessage, type ChatMessage } from "./chat-storage";
+import { hydrateChatStorage, loadChatMessages, loadChatSessions, loadChatContacts, pushChatMessage, updateChatMessage, resolveSessionCharacterId, type ChatMessage } from "./chat-storage";
 import { isMediaStoreRef, loadMediaBlob } from "./media-cache-storage";
 import { loadCharacters } from "./character-storage";
 import { loadApiConfigs, loadBindingConfig } from "./settings-storage";
@@ -350,6 +350,12 @@ class ChatPluginRuntime {
                 sessions: {
                     list: () => loadChatSessions(),
                     get: (id) => loadChatSessions().find(s => s.id === id) ?? null,
+                    // 插件侧唯一的规范解析入口：老会话的 contactId 是 contact_...，
+                    // 插件自己拿它去 characters.get() 必然落空（「找不到本聊天的人设」）。
+                    resolveCharacterId: (sessionId) => {
+                        const session = loadChatSessions().find(s => s.id === sessionId);
+                        return session ? resolveSessionCharacterId(session) : null;
+                    },
                 },
                 contacts: { list: () => loadChatContacts() },
                 characters: {

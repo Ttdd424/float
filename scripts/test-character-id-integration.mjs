@@ -63,6 +63,19 @@ assert.doesNotMatch(checkinEngineSource, /session\.contactId === characterId/,
 assert.match(checkinEngineSource, /resolveSessionCharacterId\(session\) === characterId/,
   "check-in session lookup must resolve the canonical character ID first");
 
+// 聊天插件从会话取角色时宿主必须给规范 ID：插件拿到的 session.contactId 是 contact_...，
+// 自己拿去 characters.get() 会落空（实报：「梦外之页」报「找不到本聊天的人设」）。
+// 契约层要声明该 API，运行时要用 resolveSessionCharacterId 实现，文档要写明必须用它。
+const pluginTypesSource = await readFile(new URL("../lib/chat-plugin-types.ts", import.meta.url), "utf8");
+assert.match(pluginTypesSource, /resolveCharacterId\(sessionId: string\): string \| null/,
+  "plugin ctx.data.sessions must expose a canonical character ID resolver");
+const pluginRuntimeSource = await readFile(new URL("../lib/chat-plugin-runtime.ts", import.meta.url), "utf8");
+assert.match(pluginRuntimeSource, /resolveCharacterId: \(sessionId\) => \{[\s\S]{0,240}?resolveSessionCharacterId\(session\)/,
+  "plugin ctx resolver must be implemented via resolveSessionCharacterId");
+const pluginDocsSource = await readFile(new URL("../lib/chat-plugin-docs.ts", import.meta.url), "utf8");
+assert.match(pluginDocsSource, /sessions\.resolveCharacterId\(sessionId\)/,
+  "plugin docs must tell authors to resolve the canonical character ID");
+
 
 
 // Exercise the actual chat-storage hydration/migration path with an in-memory
