@@ -360,7 +360,19 @@ class ChatPluginRuntime {
                 contacts: { list: () => loadChatContacts() },
                 characters: {
                     list: () => loadCharacters(),
-                    get: (id) => loadCharacters().find(c => c.id === id) ?? null,
+                    // 兼容：插件普遍会把 session.contactId 直接丢进来查角色，而历史会话的
+                    // contactId 存的是 ChatContact.id（contact_...），直接按 Character.id 匹配
+                    // 必然落空，插件就会报「找不到本聊天的人设」（实报：梦外之页 v1.11.0）。
+                    // 这里补一层联系人映射兜底，让已安装的插件不改代码也能查到角色；
+                    // 新插件仍应优先用 ctx.data.sessions.resolveCharacterId(sessionId)。
+                    get: (id) => {
+                        const characters = loadCharacters();
+                        const direct = characters.find(c => c.id === id);
+                        if (direct) return direct;
+                        const contact = loadChatContacts().find(c => c.id === id);
+                        if (!contact) return null;
+                        return characters.find(c => c.id === contact.characterId) ?? null;
+                    },
                 },
                 variables: {
                     get: (name, scope = "global", targetId) => getChatPluginVar(name, scope, targetId),

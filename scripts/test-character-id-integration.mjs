@@ -72,6 +72,10 @@ assert.match(pluginTypesSource, /resolveCharacterId\(sessionId: string\): string
 const pluginRuntimeSource = await readFile(new URL("../lib/chat-plugin-runtime.ts", import.meta.url), "utf8");
 assert.match(pluginRuntimeSource, /resolveCharacterId: \(sessionId\) => \{[\s\S]{0,240}?resolveSessionCharacterId\(session\)/,
   "plugin ctx resolver must be implemented via resolveSessionCharacterId");
+// 插件普遍会把 session.contactId 直接丢给 characters.get()，宿主必须兜底，
+// 否则已安装的插件（如「梦外之页」）会报「找不到本聊天的人设」。
+assert.match(pluginRuntimeSource, /loadChatContacts\(\)\.find\(c => c\.id === id\)/,
+  "ctx.data.characters.get must fall back to resolving a ChatContact id");
 const pluginDocsSource = await readFile(new URL("../lib/chat-plugin-docs.ts", import.meta.url), "utf8");
 assert.match(pluginDocsSource, /sessions\.resolveCharacterId\(sessionId\)/,
   "plugin docs must tell authors to resolve the canonical character ID");
