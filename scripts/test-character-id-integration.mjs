@@ -76,6 +76,11 @@ const pluginDocsSource = await readFile(new URL("../lib/chat-plugin-docs.ts", im
 assert.match(pluginDocsSource, /sessions\.resolveCharacterId\(sessionId\)/,
   "plugin docs must tell authors to resolve the canonical character ID");
 
+// 预设绑定（resolveBinding）内部是 characterBindings 精确匹配，没有兜底解析，
+// 传 session.contactId 会让老私聊（contactId 存 contact_...）静默回落到全局默认。
+assert.doesNotMatch(settingsPanelSource, /resolveBinding\([^)]*session\.contactId/,
+  "resolveBinding must receive the canonical character ID, not a raw session.contactId");
+
 
 
 // Exercise the actual chat-storage hydration/migration path with an in-memory
